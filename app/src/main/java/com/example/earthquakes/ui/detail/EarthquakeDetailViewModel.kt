@@ -2,6 +2,8 @@ package com.example.earthquakes.ui.detail
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.earthquakes.data.repository.EarthquakeRepository
 import com.example.earthquakes.domain.model.Earthquake
@@ -59,5 +61,19 @@ class EarthquakeDetailViewModel(
     fun switchMapType(mapType: MapType) {
         MapPreference.saveSelectedMapType(getApplication(), mapType)
         _uiState.value = _uiState.value.copy(selectedMapType = mapType)
+    }
+}
+
+class EarthquakeDetailViewModelFactory(
+    private val application: Application,
+    private val repository: EarthquakeRepository,
+    private val earthquakeId: String
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(EarthquakeDetailViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return EarthquakeDetailViewModel(application, repository, earthquakeId) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

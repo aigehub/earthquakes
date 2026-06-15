@@ -1,6 +1,7 @@
 package com.example.earthquakes.ui.list
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.earthquakes.data.repository.EarthquakeRepository
 import com.example.earthquakes.domain.model.Earthquake
@@ -43,5 +44,17 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
      */
     fun isHighMagnitude(earthquake: Earthquake): Boolean {
         return earthquake.magnitude >= 7.5
+    }
+}
+
+class EarthquakeListViewModelFactory(
+    private val repository: EarthquakeRepository
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(EarthquakeListViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return EarthquakeListViewModel(repository) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
