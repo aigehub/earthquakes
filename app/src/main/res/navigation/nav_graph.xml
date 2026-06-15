@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/earthquakeListFragment">
+
+    <fragment
+        android:id="@+id/earthquakeListFragment"
+        android:name="com.example.earthquakes.ui.list.EarthquakeListFragment"
+        android:label="Earthquakes">
+        <action
+            android:id="@+id/action_list_to_detail"
+            app:destination="@id/earthquakeDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/earthquakeDetailFragment"
+        android:name="com.example.earthquakes.ui.detail.EarthquakeDetailFragment"
+        android:label="Earthquake Detail">
+        <argument
+            android:name="earthquakeId"
+            app:argType="string" />
+    </fragment>
+
+</navigation>
