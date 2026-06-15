@@ -18,7 +18,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.Light.DarkActionBar"
+        android:theme="@style/Theme.Earthquakes"
         tools:targetApi="34">
 
         <!-- Google Maps API Key — replace with real key -->
