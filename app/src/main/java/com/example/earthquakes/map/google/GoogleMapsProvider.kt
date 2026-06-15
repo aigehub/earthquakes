@@ -1,5 +1,6 @@
 package com.example.earthquakes.map.google
 
+import android.content.Context
 import android.view.ViewGroup
 import androidx.lifecycle.LifecycleOwner
 import com.example.earthquakes.map.IMapProvider
@@ -9,7 +10,7 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
 
-class GoogleMapsProvider : IMapProvider {
+class GoogleMapsProvider(private val context: Context) : IMapProvider {
 
     override val mapType: MapType = MapType.GOOGLE_MAPS
     override val displayName: String = "Google Maps"

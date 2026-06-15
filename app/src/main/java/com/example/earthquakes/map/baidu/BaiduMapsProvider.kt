@@ -1,5 +1,6 @@
 package com.example.earthquakes.map.baidu
 
+import android.content.Context
 import android.view.ViewGroup
 import androidx.lifecycle.LifecycleOwner
 import com.baidu.mapapi.SDKInitializer
@@ -12,7 +13,7 @@ import com.baidu.mapapi.model.LatLng
 import com.example.earthquakes.map.IMapProvider
 import com.example.earthquakes.map.MapType
 
-class BaiduMapsProvider : IMapProvider {
+class BaiduMapsProvider(private val context: Context) : IMapProvider {
 
     override val mapType: MapType = MapType.BAIDU_MAPS
     override val displayName: String = "百度地图"

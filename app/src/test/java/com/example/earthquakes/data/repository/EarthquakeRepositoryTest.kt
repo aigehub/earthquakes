@@ -41,7 +41,7 @@ class EarthquakeRepositoryTest {
             metadata = Metadata(0, "", "", 200, 1),
             features = listOf(feature)
         )
-        coEvery { apiService.getEarthquakes("2024-01-01", "2024-12-31", 7) } returns response
+        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31", minMagnitude = 7) } returns response
 
         val result = repository.fetchEarthquakes("2024-01-01", "2024-12-31")
 
@@ -60,7 +60,7 @@ class EarthquakeRepositoryTest {
             metadata = Metadata(0, "", "", 200, 0),
             features = emptyList()
         )
-        coEvery { apiService.getEarthquakes("2024-01-01", "2024-12-31", 5) } returns response
+        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31", minMagnitude = 5) } returns response
 
         val result = repository.fetchEarthquakes("2024-01-01", "2024-12-31", minMagnitude = 5)
 

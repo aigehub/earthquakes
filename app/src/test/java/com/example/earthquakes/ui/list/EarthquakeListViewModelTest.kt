@@ -64,14 +64,14 @@ class EarthquakeListViewModelTest {
     }
 
     @Test
-    fun `isHighMagnitude returns true for magnitude >= 7_5`() {
+    fun `isHighMagnitude returns true for magnitude at least 7_5`() {
         val earthquake = Earthquake("1", 7.5, "Place", 1000L, 0.0, 0.0, 10.0, false, null, "url")
         viewModel = EarthquakeListViewModel(repository)
         assertTrue(viewModel.isHighMagnitude(earthquake))
     }
 
     @Test
-    fun `isHighMagnitude returns false for magnitude < 7_5`() {
+    fun `isHighMagnitude returns false for magnitude below 7_5`() {
         val earthquake = Earthquake("1", 7.4, "Place", 1000L, 0.0, 0.0, 10.0, false, null, "url")
         viewModel = EarthquakeListViewModel(repository)
         assertEquals(false, viewModel.isHighMagnitude(earthquake))
