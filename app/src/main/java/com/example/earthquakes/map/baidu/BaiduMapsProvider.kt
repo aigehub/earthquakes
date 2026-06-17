@@ -1,14 +1,21 @@
 package com.example.earthquakes.map.baidu
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Bundle
 import android.view.ViewGroup
 import androidx.lifecycle.LifecycleOwner
 import com.baidu.mapapi.SDKInitializer
 import com.baidu.mapapi.map.BaiduMap
+import com.baidu.mapapi.map.BitmapDescriptor
 import com.baidu.mapapi.map.BitmapDescriptorFactory
 import com.baidu.mapapi.map.MapStatusUpdateFactory
 import com.baidu.mapapi.map.MapView
 import com.baidu.mapapi.map.MarkerOptions
+import com.baidu.mapapi.map.TitleOptions
 import com.baidu.mapapi.model.LatLng
 import com.example.earthquakes.map.IMapProvider
 import com.example.earthquakes.map.MapType
@@ -20,6 +27,33 @@ class BaiduMapsProvider(private val context: Context) : IMapProvider {
 
     private var mapView: MapView? = null
     private var baiduMap: BaiduMap? = null
+    private var markerIcon: BitmapDescriptor? = null
+
+    private fun defaultMarkerIcon(): BitmapDescriptor {
+        markerIcon?.let { return it }
+        val size = 48
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#D32F2F")
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2f, paint)
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 4f, stroke)
+        val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(size / 2f, size / 2f, 6f, dot)
+        val icon = BitmapDescriptorFactory.fromBitmap(bmp)
+        markerIcon = icon
+        return icon
+    }
 
     override fun initialize(container: ViewGroup, lifecycleOwner: LifecycleOwner) {
         mapView = MapView(container.context).also {
@@ -84,11 +118,20 @@ class BaiduMapsProvider(private val context: Context) : IMapProvider {
 
     override fun addMarker(latitude: Double, longitude: Double, title: String, snippet: String?) {
         val bdLatLng = wgs84ToBd09(LatLng(latitude, longitude))
+        val extraInfo = Bundle().apply {
+            putString("snippet", snippet)
+        }
         val markerOptions = MarkerOptions()
             .position(bdLatLng)
             .title(title)
-            .snippet(snippet)
-            .icon(BitmapDescriptorFactory.defaultMarker())
+            .icon(defaultMarkerIcon())
+            .titleOptions(
+                TitleOptions()
+                    .text(title)
+                    .titleBgColor(Color.parseColor("#CC000000"))
+                    .titleFontColor(Color.WHITE)
+            )
+            .extraInfo(extraInfo)
         baiduMap?.addOverlay(markerOptions)
     }
 
@@ -100,5 +143,7 @@ class BaiduMapsProvider(private val context: Context) : IMapProvider {
     override fun onDestroy() {
         mapView = null
         baiduMap = null
+        markerIcon?.recycle()
+        markerIcon = null
     }
 }

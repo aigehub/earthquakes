@@ -7,6 +7,7 @@ import com.example.earthquakes.data.dto.FeatureGeometry
 import com.example.earthquakes.data.dto.FeatureProperties
 import com.example.earthquakes.data.dto.Metadata
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -41,7 +42,7 @@ class EarthquakeRepositoryTest {
             metadata = Metadata(0, "", "", 200, 1),
             features = listOf(feature)
         )
-        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31", minMagnitude = 7) } returns response
+        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31") } returns response
 
         val result = repository.fetchEarthquakes("2024-01-01", "2024-12-31")
 
@@ -54,17 +55,33 @@ class EarthquakeRepositoryTest {
     }
 
     @Test
-    fun `fetchEarthquakes with custom minMagnitude passes it to API`() = runTest {
+    fun `fetchEarthquakes does not filter by magnitude at the data source`() = runTest {
+        // Mixed-magnitude response (no minmagnitude parameter expected).
+        val low = Feature(
+            id = "low",
+            properties = FeatureProperties(mag = 2.5, place = "Low", time = 1701953790184,
+                tsunami = 0, alert = null, url = "u", title = "t"),
+            geometry = FeatureGeometry("Point", listOf(1.0, 2.0, 3.0))
+        )
+        val high = Feature(
+            id = "high",
+            properties = FeatureProperties(mag = 7.8, place = "High", time = 1701953790185,
+                tsunami = 1, alert = "red", url = "u", title = "t"),
+            geometry = FeatureGeometry("Point", listOf(4.0, 5.0, 6.0))
+        )
         val response = EarthquakeResponse(
             type = "FeatureCollection",
-            metadata = Metadata(0, "", "", 200, 0),
-            features = emptyList()
+            metadata = Metadata(0, "", "", 200, 2),
+            features = listOf(low, high)
         )
-        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31", minMagnitude = 5) } returns response
+        coEvery { apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31") } returns response
 
-        val result = repository.fetchEarthquakes("2024-01-01", "2024-12-31", minMagnitude = 5)
+        val result = repository.fetchEarthquakes("2024-01-01", "2024-12-31")
 
-        assertEquals(0, result.size)
+        assertEquals(2, result.size)
+        coVerify(exactly = 1) {
+            apiService.getEarthquakes(startTime = "2024-01-01", endTime = "2024-12-31")
+        }
     }
 
     @Test

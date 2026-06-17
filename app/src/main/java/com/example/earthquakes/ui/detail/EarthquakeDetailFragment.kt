@@ -44,6 +44,19 @@ class EarthquakeDetailFragment : Fragment() {
     private lateinit var detailContainer: LinearLayout
     private var currentMapProvider: IMapProvider? = null
 
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        container: android.view.ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        return FrameLayout(requireContext()).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -53,6 +66,7 @@ class EarthquakeDetailFragment : Fragment() {
             EarthquakeDetailViewModelFactory(requireActivity().application, repository, args.earthquakeId)
         )[EarthquakeDetailViewModel::class.java]
 
+        android.util.Log.d("EarthquakeDetail", "onViewCreated")
         setupViews(view)
         observeState()
     }

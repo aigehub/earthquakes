@@ -1,5 +1,6 @@
 package com.example.earthquakes.ui.list
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -19,10 +20,12 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
     val uiState: StateFlow<EarthquakeListUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "init: starting loadEarthquakes()")
         loadEarthquakes()
     }
 
     fun loadEarthquakes() {
+        Log.d(TAG, "loadEarthquakes: enter")
         viewModelScope.launch {
             _uiState.value = EarthquakeListUiState.Loading
             try {
@@ -31,9 +34,12 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
                 calendar.add(java.util.Calendar.MONTH, -1)
                 val startTime = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
 
+                Log.d(TAG, "loadEarthquakes: requesting USGS start=$startTime end=$endTime")
                 val earthquakes = repository.fetchEarthquakes(startTime, endTime)
+                Log.d(TAG, "loadEarthquakes: success count=${earthquakes.size}")
                 _uiState.value = EarthquakeListUiState.Success(earthquakes)
             } catch (e: Exception) {
+                Log.e(TAG, "loadEarthquakes: FAILED", e)
                 _uiState.value = EarthquakeListUiState.Error(e.message ?: "Unknown error")
             }
         }
@@ -44,6 +50,10 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
      */
     fun isHighMagnitude(earthquake: Earthquake): Boolean {
         return earthquake.magnitude >= 7.5
+    }
+
+    companion object {
+        private const val TAG = "EarthquakeVM"
     }
 }
 

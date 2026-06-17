@@ -31,14 +31,30 @@ class EarthquakeListFragment : Fragment() {
     private lateinit var progressBar: ProgressBar
     private lateinit var errorText: TextView
 
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        container: android.view.ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        // Programmatic root container — child views are added in setupViews().
+        return FrameLayout(requireContext()).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        android.util.Log.d("EarthquakeList", "onViewCreated")
         val repository = EarthquakeRepository(RetrofitFactory.createApiService())
         viewModel = ViewModelProvider(
             this,
             EarthquakeListViewModelFactory(repository)
         )[EarthquakeListViewModel::class.java]
+        android.util.Log.d("EarthquakeList", "viewModel created")
 
         setupViews(view)
         observeState()

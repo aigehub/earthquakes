@@ -24,7 +24,7 @@
         <!-- Google Maps API Key — replace with real key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_GOOGLE_MAPS_API_KEY" />
+            android:value="AIzaSyDahVqaPempgDOa37n-BOWb7UrD-pJF1eY" />
 
         <!-- Baidu Maps AK -->
         <meta-data

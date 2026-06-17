@@ -9,7 +9,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.earthquakes"
+        applicationId = "com.jayl.earthquakes"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
@@ -18,7 +18,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Baidu Maps AK placeholder — replace with real key
-        manifestPlaceholders["BAIDU_MAP_AK"] = "YOUR_BAIDU_MAP_AK"
+        manifestPlaceholders["BAIDU_MAP_AK"] = "cLno4p1uZs5keenhMsyDsx43"
     }
 
     buildTypes {
@@ -69,6 +69,7 @@ dependencies {
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
@@ -76,8 +77,8 @@ dependencies {
     // Google Maps
     implementation("com.google.android.gms:play-services-maps:18.2.0")
 
-    // Baidu Maps
-    implementation("com.baidu.lbsyun:BaiduMapAPI_Map:3.62.1")
+    // Baidu Maps (Maven Central)
+    implementation("com.baidu.lbsyun:BaiduMapSDK_Map:8.1.0")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

@@ -1,6 +1,7 @@
 package com.example.earthquakes
 
 import android.app.Application
+import android.util.Log
 import com.baidu.mapapi.SDKInitializer
 import com.example.earthquakes.map.baidu.BaiduMapsProvider
 import com.example.earthquakes.map.google.GoogleMapsProvider
@@ -15,10 +16,16 @@ class EarthquakeApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Log.d(TAG, "onCreate: enter")
 
         // Initialize Baidu Maps SDK
-        SDKInitializer.setAgreePrivacy(this, true)
-        SDKInitializer.initialize(this)
+        try {
+            SDKInitializer.setAgreePrivacy(this, true)
+            SDKInitializer.initialize(this)
+            Log.d(TAG, "onCreate: Baidu SDK initialized")
+        } catch (t: Throwable) {
+            Log.e(TAG, "onCreate: Baidu SDK init failed", t)
+        }
 
         // Register map providers
         MapProviderFactory.register(MapType.GOOGLE_MAPS) {
@@ -27,8 +34,10 @@ class EarthquakeApp : Application() {
         MapProviderFactory.register(MapType.BAIDU_MAPS) {
             BaiduMapsProvider(this)
         }
+        Log.d(TAG, "onCreate: done")
+    }
 
-        // Future providers — just register here:
-        // MapProviderFactory.register(MapType.AMAP) { AmapProvider(this) }
+    companion object {
+        private const val TAG = "EarthquakeApp"
     }
 }
