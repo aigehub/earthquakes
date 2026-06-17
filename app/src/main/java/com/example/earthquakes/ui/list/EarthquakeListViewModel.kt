@@ -19,6 +19,21 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
     private val _uiState = MutableStateFlow<EarthquakeListUiState>(EarthquakeListUiState.Loading)
     val uiState: StateFlow<EarthquakeListUiState> = _uiState.asStateFlow()
 
+    /**
+     * Currently active filter. Defaults to "no constraints" so the first emit
+     * shows the full unfiltered list. Not persisted — resets to defaults when
+     * the ViewModel is recreated (process death, configuration change on a new VM scope).
+     */
+    private val _filter = MutableStateFlow(EarthquakeFilter())
+    val filter: StateFlow<EarthquakeFilter> = _filter.asStateFlow()
+
+    /**
+     * Cache of the full unfiltered list returned by the repository.
+     * Filter changes re-derive Success from this cache so the network is only
+     * hit once per loadEarthquakes().
+     */
+    private var allEarthquakes: List<Earthquake> = emptyList()
+
     init {
         Log.d(TAG, "init: starting loadEarthquakes()")
         loadEarthquakes()
@@ -37,12 +52,34 @@ class EarthquakeListViewModel(private val repository: EarthquakeRepository) : Vi
                 Log.d(TAG, "loadEarthquakes: requesting USGS start=$startTime end=$endTime")
                 val earthquakes = repository.fetchEarthquakes(startTime, endTime)
                 Log.d(TAG, "loadEarthquakes: success count=${earthquakes.size}")
-                _uiState.value = EarthquakeListUiState.Success(earthquakes)
+                allEarthquakes = earthquakes
+                emitFilteredSuccess()
             } catch (e: Exception) {
                 Log.e(TAG, "loadEarthquakes: FAILED", e)
                 _uiState.value = EarthquakeListUiState.Error(e.message ?: "Unknown error")
             }
         }
+    }
+
+    /**
+     * Replace the active filter and re-emit Success with the filtered subset.
+     * Safe to call before data has loaded — no-op in that case so we never
+     * clobber a Loading or Error state with an empty Success.
+     */
+    fun setFilter(newFilter: EarthquakeFilter) {
+        _filter.value = newFilter
+        if (allEarthquakes.isNotEmpty()) {
+            emitFilteredSuccess()
+        }
+    }
+
+    private fun emitFilteredSuccess() {
+        val filtered = EarthquakeFilterEngine.apply(
+            earthquakes = allEarthquakes,
+            filter = _filter.value,
+            now = System.currentTimeMillis(),
+        )
+        _uiState.value = EarthquakeListUiState.Success(filtered)
     }
 
     /**
